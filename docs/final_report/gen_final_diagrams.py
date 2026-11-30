@@ -33,7 +33,7 @@ def save(d, name):
 
 def modules():
     backend = [
-        ("Collection Module", ["RSS fetching (11 feeds, 15 s timeout)", "HTML cleaning", "Duplicate removal (title, URL)",
+        ("Collection Module", ["RSS fetching (19 feeds, 15 s timeout)", "HTML cleaning, story photo", "Duplicate removal (title, URL)",
                                "Scheduling (every 30 minutes)"]),
         ("Analysis Module", ["Eight dimension scores (rules)", "Fake-news classifier (BERT-tiny)",
                              "Sentiment model (DistilBERT SST-2)", "Risk score and risk label",
@@ -44,9 +44,9 @@ def modules():
                                    "Manual ingestion (token)"]),
     ]
     frontend = [
-        ("Data Access Module", ["Read Supabase (anon key)", "Edition cache (60 s)", "Live RSS fallback"]),
+        ("Data Access Module", ["Read Supabase (anon key)", "Edition cache (60 s)", "Live RSS fallback", "Photo fallback (og:image)"]),
         ("Presentation Module", ["Front page and sections", "Article analysis page", "Coverage comparison"]),
-        ("Search Module", ["Keyword search and filters", "External news search"]),
+        ("Search Module", ["Keyword search and filters", "External search (Bing, Google News)", "External article enrichment"]),
         ("Analytics Module", ["Edition statistics", "Charts (Recharts)"]),
         ("Report Module", ["Browser PDF report (jsPDF)"]),
         ("Registration Module", ["Reader display name"]),
@@ -105,9 +105,9 @@ def architecture():
         d.box(346, 168 + i * 42, 264, 32, [t], WHITE, 12, r=4)
     # external systems
     by = 500
-    ext = d.box(14, by, 138, 62, ["External news", "live RSS, Google News,", "GNews, GDELT"], YELLOW, 11, bold_first=True, lh=14)
+    ext = d.box(14, by, 138, 62, ["External news", "live RSS, Bing News,", "Google News, GNews,", "GDELT, publisher pages"], YELLOW, 10.5, bold_first=True, lh=13)
     db = d.box(168, by, 186, 62, ["Supabase", "PostgreSQL database"], YELLOW, 11.5, bold_first=True)
-    rss = d.box(370, by, 124, 62, ["Publisher RSS", "(BBC, CNN, Yahoo,", "Al Jazeera)"], YELLOW, 11, bold_first=True, lh=14)
+    rss = d.box(370, by, 124, 62, ["Publisher RSS", "19 feeds (BBC, CNN,", "The Hindu, Guardian,", "NASA, ...)"], YELLOW, 10.5, bold_first=True, lh=13)
     hf = d.box(510, by, 116, 62, ["Hugging Face", "model weights"], YELLOW, 11.5, bold_first=True)
     # connectors (drawn before labels so that labels sit on top)
     d.line(120, br.bottom, 120, nx.top, start="block")
@@ -121,7 +121,7 @@ def architecture():
     d.label(120, 98, "HTTPS (pages)")
     d.label(358, 98, "PDF report (optional)", anchor="start", italic=True)
     d.label(560, 76, "REST")
-    d.label(83, 440, "fallback, search")
+    d.label(83, 440, "fallback, search, photos")
     d.label(240, 440, "read (anon key)")
     d.label(346, 470, "write (service-role key)")
     d.label(432, 440, "fetch feeds")
@@ -491,7 +491,7 @@ def component_diagram():
     dep([(pipe.cx, pipe.bottom), (pipe.cx, dim.top)])
     dep([(dbs.cx, dbs.bottom), (dbs.cx, clu.top)])
     # external systems
-    ext = d.box(436, 262, 194, 50, ["External News", "(RSS, Google News, GNews, GDELT)"], YELLOW, 10.5, bold_first=True, r=0)
+    ext = d.box(436, 262, 194, 50, ["External News", "(RSS, Bing, Google News, GNews, GDELT)"], YELLOW, 9.5, bold_first=True, r=0)
     hf = d.box(24, 664, 180, 44, ["Hugging Face Hub"], YELLOW, 12, bold_first=True, r=0)
     rss = d.box(436, 664, 180, 44, ["Publisher RSS Feeds"], YELLOW, 12, bold_first=True, r=0)
     dep([(560, nb.bottom), (560, ext.top)])
@@ -537,11 +537,11 @@ def deployment():
                                "backend application"], WHITE, 11.5, r=0)
     yb = 470
     node(d, 10, yb, 180, 110, ["News Sources"], "«external»")
-    d.lines(100, yb + 75, ["live RSS, Google News,", "GNews, GDELT"], 11)
+    d.lines(100, yb + 75, ["live RSS, Bing News,", "Google News, GNews,", "GDELT"], 11)
     node(d, 206, yb, 194, 110, ["Supabase Cloud"], "«cloud»")
     d.box(226, yb + 48, 154, 46, ["«database»", "PostgreSQL"], WHITE, 11.5, r=0)
     node(d, 416, yb, 98, 110, ["Publisher", "RSS Servers"], "«external»")
-    d.lines(465, yb + 86, ["news feeds"], 11)
+    d.lines(465, yb + 86, ["19 feeds"], 11)
     node(d, 530, yb, 90, 110, ["Hugging", "Face Hub"], "«cloud»")
     d.lines(575, yb + 86, ["models"], 11)
     # communication paths (no arrowheads in a deployment diagram)

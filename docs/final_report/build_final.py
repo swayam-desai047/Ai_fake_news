@@ -691,6 +691,8 @@ class Builder:
             add_inline(c.paragraphs[0], f"**{h}**")
             c.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
         t.rows[0]._tr.get_or_add_trPr().append(el("w:cantSplit"))
+        if len(rows) + 1 > 16:
+            t.rows[0]._tr.get_or_add_trPr().append(el("w:tblHeader"))  # repeated on the next page
         for row in rows:
             r = t.add_row()
             r._tr.get_or_add_trPr().append(el("w:cantSplit"))
@@ -724,9 +726,8 @@ class Builder:
         par = self.doc.add_paragraph(style="Figure")
         par.add_run().add_picture(str(src), width=Cm(width))
 
-    def grid(self, cells, width):
+    def grid(self, cells, width, cols=2):
         self.keep_previous()
-        cols = 2
         t = self.doc.add_table(rows=0, cols=cols)
         t.style = self.doc.styles["Table Grid"]
         t.alignment = WD_TABLE_ALIGNMENT.CENTER

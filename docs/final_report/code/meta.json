@@ -34,8 +34,8 @@
   "backend/services/rss_fetcher.py",
   [
    [
-    86,
-    106
+    118,
+    139
    ]
   ]
  ],
@@ -52,8 +52,8 @@
   "frontend/src/lib/repository.ts",
   [
    [
-    136,
-    152
+    198,
+    214
    ]
   ]
  ]

@@ -16,6 +16,38 @@ IMG = ROOT / "docs" / "report" / "img"
 SCREENS = HERE / "screens"
 
 
+TEAM = ROOT / "synopsis_screenshots" / "latest_with_pictures"
+
+
+def team_crops():
+    """Crops of the screenshots captured on 25 Nov 2026 from the team's local run with their Supabase database
+    (synopsis_screenshots/latest_with_pictures, see _index.txt)."""
+    from PIL import Image
+    SCREENS.mkdir(exist_ok=True)
+    spec = {"register": ("01_reader_registration_modal.png", (480, 270, 960, 630)),
+            "home": ("03_home_above_fold.png", None),
+            "search": ("17_search_query_vaibhav_sooryavanshi.png", (0, 0, 1440, 1250)),
+            "moderate": ("19_search_filter_moderate_risk.png", (0, 280, 1440, 1300)),
+            "verify": ("21_search_needs_verification.png", (0, 280, 1440, 1300)),
+            "compare": ("24_compare_cross_source.png", (0, 280, 1440, 1500)),
+            "article": ("13_article_detail_top.png", None),
+            "external": ("22_external_search_article.png", None),
+            "credibility": ("14_article_detail_full.png", (60, 1270, 1400, 1720)),
+            "analysis": ("14_article_detail_full.png", (90, 1950, 1360, 2620)),
+            "m_home": ("26_mobile_home.png", (0, 0, 780, 1300)),
+            "m_article": ("27_mobile_article.png", (0, 0, 780, 1300)),
+            "m_search": ("28_mobile_search.png", (0, 0, 780, 1300))}
+    out = {}
+    for k, (f, box) in spec.items():
+        im = Image.open(TEAM / f).convert("RGB")
+        if box:
+            im = im.crop(box)
+        p = SCREENS / f"team_{k}.jpg"
+        im.save(p, quality=90)
+        out[k] = p
+    return out
+
+
 def crops():
     """Crops of the real screenshots (docs/report/img) used in the 3.10 grid."""
     from PIL import Image
@@ -42,7 +74,7 @@ def BL(*items): return ("bl", list(items))
 def TAB(header, rows, widths, align="center"): return ("table", header, rows, widths, align)
 def FIG(num, path, caption, width=None, frame=True): return ("fig", num, path, caption, width, frame)
 def DIAG(num, name, caption, width=None): return ("fig", num, PNG / f"{name}.png", caption, width, True)
-def GRID(cells, width): return ("grid", cells, width)
+def GRID(cells, width, cols=2): return ("grid", cells, width, cols)
 def CODEIMG(label, key): return ("code", label, CODE / f"{key}.png")
 def BREAK(): return ("break",)
 
@@ -55,7 +87,7 @@ def blocks():
     ex = json.loads((ROOT / "docs" / "report" / "analyze_example.json").read_text())
     req, resp = ex["request"], ex["response"]
     d = resp["dimensions"]
-    C = crops()
+    T = team_crops()
     B = []
 
     # ════════════════════════════════ 1. Introduction ════════════════════════════════
@@ -112,17 +144,21 @@ def blocks():
         P("The scope of the system covers the collection, analysis, storage and presentation of English-language news "
           "from public RSS feeds."),
         H3("1. Collection"),
-        BL("11 backend RSS feeds in five categories (BBC, CNN, Yahoo and Al Jazeera), read every 30 minutes.",
-           "Cleaning of HTML and removal of exact duplicates by normalised title and URL.",
+        BL("19 backend RSS feeds in eight categories (BBC, CNN, Yahoo, Al Jazeera, The Hindu, Indian Express, Times of "
+           "India, The Guardian, ScienceDaily and NASA), read every 30 minutes.",
+           "Cleaning of HTML, the story photo supplied by the feed, and removal of exact duplicates by normalised title "
+           "and URL.",
            "A frontend fallback of 31 live feed URLs in eight sections when the database is empty, and external search "
-           "through Google News RSS, GNews or GDELT when few stored reports match a search."),
+           "through Bing News and Google News RSS (or GNews with an API key, and GDELT as a fallback) when few stored "
+           "reports match a search."),
         H3("2. Analysis"),
         BL("Eight content dimensions computed by transparent rules from the headline and the feed excerpt.",
            "Optional fake-news classifier (BERT-tiny) and sentiment model (DistilBERT SST-2).",
            "Risk score and label, Needs Verification flag and an extractive summary when the excerpt is long enough.",
            "Grouping of reports of the same event published by different newsrooms."),
         H3("3. Presentation"),
-        BL("Front page, eight sections, article analysis page, coverage comparison, search and analytics.",
+        BL("Front page, eight sections, article analysis page with the story photo, coverage comparison, search and "
+           "analytics.",
            "PDF report generated on the server (ReportLab) or in the browser (jsPDF).",
            "A REST API for other programs, and a display-name registration for readers."),
         H3("4. Out of Scope"),
@@ -134,8 +170,8 @@ def blocks():
         P("The operating environment describes the hardware and software required to develop, run and test the "
           "application."),
         H3("A. Hardware Requirements"),
-        P("The following configuration is a recommendation. It was not measured, because the transformer models were "
-          "not executed during development."),
+        P("The following configuration is a recommendation. Resource use was not measured, although the models did "
+          "run on the team's machine during local ingestion."),
         TAB(["Hardware Component", "Recommended Configuration"],
             [["Processor", "64-bit dual-core CPU (quad-core recommended with both models)"],
              ["RAM", "4 GB in rules-only mode; 8 GB recommended with both models"],
@@ -178,7 +214,8 @@ def blocks():
                "Input validation, CORS allow-list and a rate limit of 30 requests per minute on /analyze and /report."])
     B += tech(3, "feedparser, httpx and BeautifulSoup", "These libraries download RSS documents, parse their entries "
               "and remove HTML tags from the text.",
-              ["Downloading each feed with a 15-second timeout.",
+              ["Downloading each feed with a 15-second timeout and reading the story photo (media:content, "
+               "media:thumbnail or image enclosure).",
                "Extracting title, link, excerpt and publication time of every entry."])
     B += tech(4, "APScheduler", "APScheduler is a Python library for running jobs at fixed intervals.",
               ["Running the collect-analyse-store-group job every 30 minutes without overlapping runs."])
@@ -188,11 +225,11 @@ def blocks():
                "combined with the rule-based risk.",
                "distilbert-base-uncased-finetuned-sst-2-english: a binary sentiment model; scores between 41 and 59 "
                "are shown as neutral.",
-               "Both models are wired into the pipeline but were tested only with fake pipelines; they were not "
-               "installed when the screenshots were taken."])
+               "The automated tests use fake model pipelines; the real models ran during the team's local ingestion "
+               "(Section 3.10). No evaluation on a labelled dataset was done."])
     B += tech(6, "Supabase and PostgreSQL", "Supabase is a hosted PostgreSQL database with an automatic REST interface "
               "(PostgREST) and Row Level Security.",
-              ["Storing all articles in one articles table and reader names in named_visitors.",
+              ["Storing all articles (including the photo URL) in one articles table and reader names in named_visitors.",
                "The backend writes with the service-role key; the frontend reads directly with the read-only anon key."])
     B += tech(7, "Next.js and React", "Next.js is a React framework that renders pages on the server and provides API "
               "routes. React builds the user interface from components.",
@@ -207,7 +244,7 @@ def blocks():
     B += tech(10, "ReportLab and jsPDF", "ReportLab creates PDF files in Python; jsPDF creates PDF files in the browser.",
               ["Server report through GET /api/report/{id} and a browser report that also works for live articles."])
     B += tech(11, "Pytest and Vitest", "Pytest and Vitest are testing frameworks for Python and TypeScript.",
-              ["66 backend tests (3 of them opt-in) and 32 frontend tests."])
+              ["68 backend tests (3 of them opt-in) and 32 frontend tests."])
     B += tech(12, "Git and GitHub", "Git is a version control system; GitHub hosts the repository.",
               ["Tracking changes, sharing code between team members and reviewing work."])
 
@@ -227,8 +264,8 @@ def blocks():
         P("The system is technically feasible because it uses mature, widely used open-source tools."),
         BL("FastAPI, feedparser and APScheduler for the backend; Next.js and React for the frontend.",
            "Supabase provides a managed database with no server maintenance.",
-           "All components except the transformer models were built and tested. The two small models are expected to "
-           "run on a CPU, but this was not measured because they were not installed."),
+           "All components were built and tested. The two small models ran on the team's machine during local "
+           "ingestion; their speed and memory use were not measured."),
         H3("2. Economic Feasibility"),
         P("The system is economically feasible because all libraries, models and RSS feeds are free and the Supabase "
           "free tier is sufficient for the project. The main cost is development time."),
@@ -286,14 +323,14 @@ def blocks():
         H3("3.1.1 Functional Requirements"),
         P("Functional requirements describe the operations and services provided by the system."),
         TAB(["Sr. No.", "Functional Requirement", "Description"],
-            [["1", "RSS Collection", "Collect title, publisher, link, category, excerpt and time from the feeds every 30 minutes."],
+            [["1", "RSS Collection", "Collect title, publisher, link, category, excerpt, photo and time from 19 feeds every 30 minutes."],
              ["2", "Cleaning and Duplicate Removal", "Remove HTML and skip articles whose normalised title or URL is already known."],
              ["3", "Dimension Scoring", "Score eight dimensions with explanations; leave a dimension empty when it cannot be measured."],
              ["4", "Model Analysis", "Run the classifier and sentiment model when installed; otherwise report them as unavailable."],
              ["5", "Risk and Verification", "Compute risk score, risk label and the Needs Verification flag."],
              ["6", "Event Grouping", "Group reports of the same event from at least two publishers."],
-             ["7", "Search and Filters", "Search by keywords; filter by section, publisher, risk, flag and date."],
-             ["8", "Article Analysis Page", "Show credibility panel, radar chart and dimension table."],
+             ["7", "Search and Filters", "Search by keywords; filter by section, publisher, risk, flag and date; search Bing News, Google News, GNews or GDELT when few stored reports match."],
+             ["8", "Article Analysis Page", "Show story photo, credibility panel, radar chart and dimension table; read an opened external report's page for its photo and opening text."],
              ["9", "Analytics", "Show statistics and charts of the current edition."],
              ["10", "PDF Report", "Generate a PDF report of an article."],
              ["11", "Reader Registration", "Store a reader display name of 1–40 characters."],
@@ -312,7 +349,7 @@ def blocks():
         H3("3.1.3 Input Requirements"),
         P("The system accepts the following inputs:"),
         P("**Feed Input:**"),
-        BL("RSS entries: title, link, description (excerpt), publication time and category."),
+        BL("RSS entries: title, link, description (excerpt), publication time, category and story photo (media:content, media:thumbnail or image enclosure)."),
         P("**Reader Input:**"),
         BL("Display name on the first visit.",
            "Search keywords and filters (section, publisher, risk, sort order, date, needs-verification only)."),
@@ -340,7 +377,7 @@ def blocks():
         P("The system uses a PostgreSQL database managed by Supabase. The schema is in "
           "backend/db/supabase_complete_setup.sql."),
         TAB(["Sr. No.", "Table Name", "Purpose"],
-            [["1", "articles", "All article data: text, publisher, risk, flag, model scores, eight dimensions (JSONB), summary, group and provenance."],
+            [["1", "articles", "All article data: text, publisher, photo URL (image_url, migration 03), risk, flag, model scores, eight dimensions (JSONB), summary, group and provenance."],
              ["2", "named_visitors", "Reader display names (unique, 1–40 characters)."],
              ["3", "user_profiles", "Defined for future accounts; no code reads or writes it."]],
             [1.6, 3.6, 10.8]),
@@ -362,8 +399,10 @@ def blocks():
           "article (downloading the Hugging Face models on first use when they are installed) and the storage service "
           "writes it to Supabase with the service-role key. In the **read path** the Next.js server reads Supabase "
           "directly with the read-only anon key (500 newest rows, 60-second cache) and renders the pages; when the "
-          "database is empty it falls back to live feeds scored in TypeScript, and it calls Google News, GNews or GDELT "
-          "for external search. The browser calls FastAPI only for the optional server PDF, when a backend URL is "
+          "database is empty it falls back to live feeds scored in TypeScript, and it calls Bing News, Google News, GNews or GDELT "
+          "for external search. It also reads a publisher page once to obtain a missing photo (og:image) or the opening "
+          "text of an opened external report (up to about 1,500 characters, 8-second timeout). The browser calls "
+          "FastAPI only for the optional server PDF, when a backend URL is "
           "configured. API clients use the REST API directly."),
 
         H2("3.4", "Class Diagram"),
@@ -432,24 +471,38 @@ def blocks():
           "was run locally and no production deployment is claimed."),
 
         H2("3.10", "Sample Input and Output Screens"),
-        P("The screens below were captured on 25 November 2026 from the running application, using 41 real BBC World "
-          "and Al Jazeera RSS items processed by the backend pipeline. The models were **not installed**, so all "
-          "analysis is rules-only: status \"partial\", classifier values \"Not available\", and every item flagged Needs "
-          "Verification because the RSS excerpts are short."),
-        GRID([(C["register"], "(a) Input: reader registration"),
-              (IMG / "ui_home.jpg", "(b) Output: front page"),
-              (C["search"], "(c) Input: search with filters"),
-              (C["article"], "(d) Output: article and credibility panel"),
-              (IMG / "out_article_analysis.jpg", "(e) Output: eight-dimension analysis"),
-              (C["compare"], "(f) Output: coverage comparison")], 15.4),
-        P("For the BBC article in (d) the rule-based risk is 0.15 (Low Risk); it needs verification because the feed "
-          "supplied only 52 characters. The table below shows a real call of POST /api/analyze in rules-only mode."),
+        P("The screens below were captured on 25 November 2026 (12:28–12:31 IST) from the team's local run of the "
+          "application with their Supabase database, which then held 227 reports from 17 publishers, 7 multi-source "
+          "events and 56 reports flagged for verification. In this run the BERT-tiny classifier and the DistilBERT "
+          "sentiment model were installed and ran during ingestion."),
+        GRID([(T["register"], "(a) Input: reader registration"),
+              (T["home"], "(b) Output: front page with story photos"),
+              (T["moderate"], "(c) Input: search filtered by Moderate Risk"),
+              (T["article"], "(d) Output: article page"),
+              (T["analysis"], "(e) Output: eight-dimension analysis"),
+              (T["compare"], "(f) Output: coverage comparison")], 13.6),
+        GRID([(T["credibility"], "(g) Output: credibility panel of the article in (d), produced with both models")], 15.4, cols=1),
+        P("Screen (g) shows the model evidence. The reasoning reads \"Risk score 0.56 = mean of the rule-based risk 0.12 "
+          "and the classifier's fake-class score 1.00 (raw softmax output, not a calibrated probability)\", the "
+          "classifier confidence is 100 %, and the Sentiment row in (e) says \"DistilBERT SST-2 rates the headline and "
+          "excerpt 2% positive\". These texts are produced only when the models run. The article, a mainstream Yahoo "
+          "Sports report, was flagged Needs Verification because the score lies in the 0.40–0.60 band and the "
+          "classifier and the rules disagree strongly. \"Classifier fake score: Not available\" appears because the "
+          "team's database had not applied migration 02, so the model_fake_probability column was not stored "
+          "(the storage service drops the columns of an unapplied migration)."),
+        GRID([(T["verify"], "(h) Input: Needs verification only filter"),
+              (T["external"], "(i) Output: external report found by search")], 15.4),
+        GRID([(T["m_home"], "(j) Mobile: front page"),
+              (T["m_article"], "(k) Mobile: article"),
+              (T["m_search"], "(l) Mobile: search")], 12.6, cols=3),
+        P("The table below shows a real call of POST /api/analyze made on the development machine in rules-only mode "
+          "(models not installed there)."),
         TAB(["Field", "Value"],
             [["Input: title", req["title"]],
              ["Input: text", req["text"]],
              ["Input: publisher", req["publisher"]],
              ["Output: risk", f"{resp['risk_score']}, {resp['credibility_label']}, needs_verification = true"],
-             ["Output: classifier", f"null (models not installed); status {resp['analysis_status']}, method {resp['analysis_method']}"],
+             ["Output: classifier", f"null (rules-only call); status {resp['analysis_status']}, method {resp['analysis_method']}"],
              ["Output: dimensions", f"sentiment {d['sentiment']}, bias {d['bias']}, objectivity {d['objectivity']}, "
                                     f"readability {d['readability']}, propaganda {d['propaganda']}, headline accuracy "
                                     f"{d['headline_accuracy']}, source credibility null, content quality {d['content_quality']}"]],
@@ -483,14 +536,15 @@ def blocks():
         P("The BERT-tiny configuration does not name its labels, so the fake label is configurable (default LABEL_1). "
           "Unexpected labels are rejected instead of guessed."),
         CODEIMG("backend/services/rss_fetcher.py", "rss"),
-        P("Each feed entry is cleaned and normalised. An empty excerpt stays empty, so the analysis can tell a "
-          "headline-only item apart from real text."),
+        P("Each feed entry is cleaned and normalised, and entry_image() supplies the widest photo of the entry. An "
+          "empty excerpt stays empty, so the analysis can tell a headline-only item apart from real text."),
         CODEIMG("backend/api/router.py", "router"),
         P("The analyze endpoint validates the request with Pydantic and returns the full analysis without storing it."),
         CODEIMG("frontend/src/lib/repository.ts", "repository"),
         P("The Next.js server reads the newest 500 articles directly from Supabase with the anon key, normalises each "
           "row into an Article and caches the result for 60 seconds. On an error or an empty table it returns null and "
-          "the live-feed fallback is used."),
+          "the live-feed fallback is used. Rows stored before migration 03 borrow the photo of the same story from the "
+          "live feed or the publisher page (og:image)."),
     ]
 
     # ════════════════════════════════ 5. Testing ════════════════════════════════
@@ -514,7 +568,7 @@ def blocks():
             [["Backend tests", "Python 3.13, Pytest 9.1"],
              ["Frontend tests", "Node.js 22, Vitest 4.0, Testing Library, jsdom"],
              ["Static checks", "ESLint, TypeScript compiler, Next.js build"],
-             ["End-to-end run", "Chrome; BBC and Al Jazeera feed items; rules-only mode"],
+             ["End-to-end runs", "Rules-only demonstration (41 BBC/Al Jazeera items); team's run with Supabase and both models"],
              ["Testing Method", "Automated unit and integration tests, plus a manual demonstration"]],
             [5.5, 10.5]),
         H2("5.2", "Software Testing Life Cycle (STLC)"),
@@ -522,7 +576,7 @@ def blocks():
         NL("**Requirement Analysis:** testable rules were taken from the code, such as the thresholds 0.35, 0.65 and "
            "150 characters, the null rules and the API limits.",
            "**Test Planning:** test levels, tools, test doubles and exit criteria were fixed.",
-           "**Test Case Design:** 66 backend and 32 frontend test cases were written, including boundary values and "
+           "**Test Case Design:** 68 backend and 32 frontend test cases were written, including boundary values and "
            "failure cases.",
            "**Test Environment Setup:** Pytest fixtures (fake models, no models, scheduler disabled), shared scoring "
            "vectors and Vitest with jsdom were prepared.",
@@ -540,10 +594,11 @@ def blocks():
            "**Parity Testing:** Python and TypeScript outputs compared on ten shared reference inputs.",
            "**Regression and UI Component Testing:** tests for fixed defects, the news card and the PDF generator.",
            "**Build and Static Testing:** npm run build, npm run lint and tsc --noEmit.",
-           "**End-to-End Demonstration:** 41 real items processed in rules-only mode and checked in the browser."),
-        P("**Not tested:** inference with the real models (the opt-in model tests were not executed), live feeds and a "
-          "live Supabase project in the automated suites, load testing, and model accuracy, precision, recall or F1, "
-          "because no labelled dataset was used."),
+           "**End-to-End Runs:** 41 real items processed in rules-only mode on the development machine, and the "
+           "team's local run with their Supabase database and both models installed (Section 3.10)."),
+        P("**Not tested:** the opt-in automated tests for the real models, live feeds and a live Supabase project were "
+          "not executed (the automated suites use fake model pipelines and test doubles); no load testing; and no model "
+          "accuracy, precision, recall, F1 or calibration, because no labelled dataset was used."),
         H2("5.4", "Sample Test Cases"),
         P("The following test cases are taken from the automated test files."),
         TAB(["Test Case ID", "Test Scenario", "Expected Result", "Actual Result"],
@@ -560,9 +615,11 @@ def blocks():
              ["TC11", "Analyze with empty or 20,001-character text", "HTTP 422", "Pass"],
              ["TC12", "3 requests with a limit of 2", "200, 200, 429", "Pass"],
              ["TC13", "News card for an article without risk", "\"not assessed\", no default label", "Pass"],
-             ["TC14", "Real models (RUN_MODEL_TESTS=1)", "Real models return scores", "Skipped"]],
+             ["TC14", "Feed entry with several images", "Widest photo chosen; BBC thumbnail upscaled", "Pass"],
+             ["TC15", "Insert before migration 03 is applied", "Row stored without image_url", "Pass"],
+             ["TC16", "Real models (RUN_MODEL_TESTS=1)", "Real models return scores", "Skipped"]],
             [2.4, 5.8, 5.4, 2.4]),
-        P("**Observed results (30 November 2026):** backend python3 -m pytest -q: 63 passed, 3 skipped (opt-in "
+        P("**Observed results (30 November 2026):** backend python3 -m pytest -q: 65 passed, 3 skipped (opt-in "
           "model and live tests); frontend npx vitest run: 32 passed in 5 files; npm run lint and npx tsc --noEmit: no "
           "errors; npm run build: compiled successfully. No accuracy, precision, recall or F1 figures are reported."),
     ]
@@ -579,13 +636,17 @@ def blocks():
            "section, risk labels, tone, average dimension scores, a 36-hour timeline, publishers, and publishers per "
            "event. Each average uses only articles in which the dimension was scored.",
            "**Analytics API:** GET /api/analytics returns comparable statistics as JSON."),
-        P("The following screenshots were captured from the running application in rules-only mode (models not "
-          "installed)."),
-        FIG("6.1", IMG / "out_report.jpg", "Server-generated PDF Report (page 1, rules-only analysis)", width=7.6),
-        P("The report is for the BBC article of Section 3.10, with analysis status \"partial\" and method \"rules\"."),
-        FIG("6.2", IMG / "out_analytics.jpg", "Analytics Dashboard of the Demonstration Edition", width=16.0),
+        P("The following two screenshots come from the rules-only demonstration run of 25 November 2026 on the "
+          "development machine (41 BBC World and Al Jazeera items, models not installed), not from the team's database "
+          "run shown in Section 3.10."),
+        FIG("6.1", IMG / "out_report.jpg", "Server-generated PDF Report (demonstration run, rules only)", width=7.6),
+        P("The report is for a BBC article of the demonstration run, with analysis status \"partial\" and method "
+          "\"rules\"."),
+        FIG("6.2", IMG / "out_analytics.jpg", "Analytics Dashboard (demonstration run, 41 items, rules only)", width=16.0),
         P("For the demonstration edition the dashboard reports 41 articles, 5 multi-source events (10 articles grouped), "
-          "41 articles flagged for verification and an average Source Credibility of 89 (BBC 93, Al Jazeera 86)."),
+          "41 articles flagged for verification and an average Source Credibility of 89 (BBC 93, Al Jazeera 86). In "
+          "the team's database run the header showed 227 reports from 17 publishers, with 7 multi-source events and "
+          "56 reports flagged for verification."),
     ]
 
     # ════════════════════════════════ 7. Summary ════════════════════════════════
@@ -597,15 +658,16 @@ def blocks():
           "event, and provides a website, an analytics page, PDF reports and a REST API."),
         P("The main achievement is honest output: a risk score appears only when enough evidence is available, "
           "unmeasurable dimensions stay empty, model scores are labelled uncalibrated, and unanalysed articles are never "
-          "shown as \"Low Risk\". The accurate status is **implemented and unit-tested, demonstrated in rules-only "
-          "mode**: the models are integrated and tested with fake pipelines but were never run on real weights, so no "
-          "accuracy is claimed. In the demonstration all 41 articles were flagged because RSS excerpts are shorter than "
-          "150 characters."),
+          "shown as \"Low Risk\". The automated tests use fake model pipelines; the real BERT-tiny and DistilBERT "
+          "models ran during the team's local ingestion (Section 3.10, screens (e) and (g)). No labelled-dataset "
+          "evaluation, accuracy, precision, recall, F1 or calibration was done, so no accuracy is claimed. In that run "
+          "BERT-tiny gave a fake-class score of 1.00 to a mainstream Yahoo Sports report whose rule-based risk was 0.12; "
+          "the system correctly flagged it for disagreement, which shows why the classifier score is never shown alone."),
         P("The status of the synopsis features is summarised below:"),
         TAB(["Synopsis Feature", "Status", "Implementation"],
-            [["RSS collection, cleaning, 30-minute schedule", "Fully", "11 feeds, 15 s timeout, overlap lock"],
+            [["RSS collection, cleaning, 30-minute schedule", "Fully", "19 feeds, 15 s timeout, overlap lock"],
              ["Remove duplicate and highly similar entries", "Partially", "Exact title/URL only; similar reports grouped"],
-             ["BERT credibility risk with confidence", "Fully (not run)", "Mean of rule risk and fake-class score"],
+             ["BERT credibility risk with confidence", "Fully", "Mean of rule risk and fake-class score; ran in team's run"],
              ["Sentiment positive / negative / neutral", "Partially", "Binary SST-2 model plus 41–59 neutral band"],
              ["Short AI-generated summaries", "Not done", "Extractive summary instead"],
              ["Calibrated confidence", "Not done", "Raw scores with uncertainty band"],
@@ -614,7 +676,8 @@ def blocks():
              ["Storage, search and filters", "Fully", "One articles table; user_profiles unused"],
              ["Frontend data through FastAPI", "Changed", "Next.js reads Supabase directly"],
              ["Analytics and PDF report", "Fully", "Analytics page; ReportLab and jsPDF"],
-             ["Accuracy, precision, recall, F1", "Not done", "No labelled dataset"]],
+             ["Accuracy, precision, recall, F1", "Not done", "No labelled dataset"],
+             ["Story photos, Bing News search", "Extra", "Feed images; external page enrichment"]],
             [6.4, 3.0, 6.6]),
         P("In conclusion, the plain software features were built and tested, while the features that need a labelled "
           "dataset or a generative model remain future work."),
@@ -626,8 +689,11 @@ def blocks():
         P("The system has the following limitations:"),
         NL("**Short Text:** feeds supply only a headline and one or two sentences, so most articles are flagged and the "
            "scores describe the excerpt, not the full article.",
-           "**Models Not Verified:** BERT-tiny and DistilBERT were never run on real weights; the mapping LABEL_1 = fake "
-           "is a configurable assumption.",
+           "**Model Reliability:** BERT-tiny is very small; in the team's run it gave a fake-class score of 1.00 to a "
+           "mainstream Yahoo Sports report (rule-based risk 0.12). The mapping LABEL_1 = fake is a configurable "
+           "assumption.",
+           "**Migration 02 Not Applied:** the team's database lacked the model_fake_probability column, so the "
+           "classifier score was not stored and shows as \"Not available\"; migration 02 should be applied.",
            "**No Evaluation or Calibration:** there is no accuracy, precision, recall, F1 or calibration measure.",
            "**Word-List Rules:** seven dimensions use word lists; a sensational text from an unknown site reached only "
            "Moderate Risk (0.57) without the classifier.",
@@ -638,8 +704,8 @@ def blocks():
            "and no load test."),
         H1("9", "Proposed Enhancements / Future Scope"),
         P("The following enhancements can be introduced in future versions:"),
-        NL("**Run the Models:** install the models, run validate_models.py and the opt-in tests, and confirm the label "
-           "mapping.",
+        NL("**Model Checks:** apply migration 02, run validate_models.py and the opt-in model tests, and confirm the "
+           "label mapping.",
            "**Evaluation:** measure accuracy, precision, recall and F1 on a labelled news dataset.",
            "**Calibration:** apply temperature scaling and report the calibration error.",
            "**Full Article Text:** fetch full text where permitted to improve every dimension and the summaries.",
