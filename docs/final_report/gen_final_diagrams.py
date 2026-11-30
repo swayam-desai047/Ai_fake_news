@@ -440,9 +440,9 @@ def component_diagram():
         d.path(pts, dash=True, end="open")
 
     # Next.js subsystem
-    nb = d.rect(10, 34, 620, 196, BLUE, r=0)
+    nb = d.rect(10, 34, 620, 180, BLUE, r=0)
     d.text(320, 54, "«subsystem» Next.js Web Application", 12.5, bold=True)
-    r1, r2 = 72, 160
+    r1, r2 = 70, 146
     pdf = component(d, cols[0], r1, cw, ch, ["Browser PDF (jsPDF)"])
     pages = component(d, cols[1], r1, cw, ch, ["Pages and UI"])
     routes = component(d, cols[2], r1, cw, ch, ["API Routes"])
@@ -451,30 +451,30 @@ def component_diagram():
     score = component(d, cols[2], r2, cw, ch, ["Scoring and Grouping"])
     dep([(pages.left, pages.cy), (pdf.right, pages.cy)])
     dep([(pages.cx, pages.bottom), (pages.cx, repo.top)])
-    dep([(routes.cx, routes.bottom), (routes.cx, 138), (repo.right - 30, 138), (repo.right - 30, repo.top)])
+    dep([(routes.cx, routes.bottom), (routes.cx, 130), (repo.right - 30, 130), (repo.right - 30, repo.top)])
     dep([(repo.left, repo.cy), (live.right, repo.cy)])
     dep([(repo.right, repo.cy), (score.left, repo.cy)])
     # provided interface (pages) on top
     ball(d, 320, 14)
     d.line(320, 21, 320, nb.top, end=None)
     # Supabase between the subsystems
-    sb = component(d, 230, 290, 180, 50, ["Supabase PostgreSQL"], YELLOW)
+    sb = component(d, 230, 262, 180, 50, ["Supabase PostgreSQL"], YELLOW)
     # Next.js requires PostgREST (read) through its own connector
-    bx, by = 140, 315
+    bx, by = 140, 287
     ball(d, bx, by)
     d.line(bx + 7, by, sb.left, by, end=None)
     d.line(bx, nb.bottom, bx, by - 13, end=None)
     socket(d, bx, by, up=True)
     # FastAPI requires PostgREST (write) through its own connector below Supabase
-    wx, wy = 320, 368
+    wx, wy = 320, 336
     d.line(wx, sb.bottom, wx, wy - 7, end=None)
     ball(d, wx, wy)
     socket(d, wx, wy, up=False)
-    d.line(wx, wy + 13, wx, 400, end=None)
+    d.line(wx, wy + 13, wx, 362, end=None)
     # FastAPI subsystem
-    fb = d.rect(10, 400, 620, 286, BLUE, r=0)
-    d.text(320, 420, "«subsystem» FastAPI Backend", 12.5, bold=True)
-    q1, q2, q3 = 438, 530, 622
+    fb = d.rect(10, 362, 620, 262, BLUE, r=0)
+    d.text(320, 382, "«subsystem» FastAPI Backend", 12.5, bold=True)
+    q1, q2, q3 = 398, 484, 566
     report = component(d, cols[0], q1, cw, ch, ["PDF Report Service"])
     router = component(d, cols[1], q1, cw, ch, ["REST API Router"])
     sched = component(d, cols[2], q1, cw, ch, ["Scheduler"])
@@ -484,30 +484,30 @@ def component_diagram():
     dim = component(d, cols[0], q3, cw, ch, ["Dimensions and Models"])
     clu = component(d, cols[1], q3, cw, ch, ["Event Grouping"])
     dep([(router.left, router.cy), (report.right, router.cy)])
-    dep([(router.left + 30, router.bottom), (router.left + 30, 506), (pipe.cx, 506), (pipe.cx, pipe.top)])
+    dep([(router.left + 30, router.bottom), (router.left + 30, 462), (pipe.cx, 462), (pipe.cx, pipe.top)])
     dep([(dbs.cx, router.bottom), (dbs.cx, dbs.top)])
     dep([(sched.cx, sched.bottom), (sched.cx, rssc.top)])
-    dep([(sched.left + 24, sched.bottom), (sched.left + 24, 506), (dbs.right - 30, 506), (dbs.right - 30, dbs.top)])
+    dep([(sched.left + 24, sched.bottom), (sched.left + 24, 462), (dbs.right - 30, 462), (dbs.right - 30, dbs.top)])
     dep([(pipe.cx, pipe.bottom), (pipe.cx, dim.top)])
     dep([(dbs.cx, dbs.bottom), (dbs.cx, clu.top)])
     # external systems
-    ext = d.box(436, 290, 194, 50, ["External News", "(RSS, Google News, GNews, GDELT)"], YELLOW, 10.5, bold_first=True, r=0)
-    hf = d.box(24, 726, 180, 44, ["Hugging Face Hub"], YELLOW, 12, bold_first=True, r=0)
-    rss = d.box(436, 726, 180, 44, ["Publisher RSS Feeds"], YELLOW, 12, bold_first=True, r=0)
+    ext = d.box(436, 262, 194, 50, ["External News", "(RSS, Google News, GNews, GDELT)"], YELLOW, 10.5, bold_first=True, r=0)
+    hf = d.box(24, 664, 180, 44, ["Hugging Face Hub"], YELLOW, 12, bold_first=True, r=0)
+    rss = d.box(436, 664, 180, 44, ["Publisher RSS Feeds"], YELLOW, 12, bold_first=True, r=0)
     dep([(560, nb.bottom), (560, ext.top)])
     dep([(dim.cx, dim.bottom), (dim.cx, hf.top)])
     dep([(rssc.cx, rssc.bottom), (rssc.cx, rss.top)])
     # provided REST interface of the FastAPI subsystem
-    ball(d, 320, 706)
-    d.line(320, fb.bottom, 320, 699, end=None)
+    ball(d, 320, 644)
+    d.line(320, fb.bottom, 320, 637, end=None)
     d.label(334, 18, "HTTP pages, /api/*", 11, anchor="start", bg=False)
     d.label(bx - 18, by + 4, "PostgREST (read)", 11, anchor="end", bg=False)
     d.label(wx + 20, wy + 4, "PostgREST (write)", 11, anchor="start", bg=False)
-    d.label(334, 722, "REST API", 11, anchor="start", bg=False)
-    d.label(568, 270, "«use»", 11, anchor="start", bg=False)
-    d.label(dim.cx + 8, 712, "«use»", 11, anchor="start", bg=False)
-    d.label(rssc.cx + 8, 712, "«use»", 11, anchor="start", bg=False)
-    d.h = 778
+    d.label(334, 660, "REST API", 11, anchor="start", bg=False)
+    d.label(568, 246, "«use»", 11, anchor="start", bg=False)
+    d.label(dim.cx + 8, 650, "«use»", 11, anchor="start", bg=False)
+    d.label(rssc.cx + 8, 650, "«use»", 11, anchor="start", bg=False)
+    d.h = 716
     save(d, "component")
 
 

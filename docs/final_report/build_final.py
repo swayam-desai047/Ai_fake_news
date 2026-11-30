@@ -170,9 +170,9 @@ def setup_document():
     for name in ("Num List", "Bullet List"):
         s = new_par_style(name)
         para_format(s, after=4, line=1.15, align=WD_ALIGN_PARAGRAPH.LEFT)
-        s.paragraph_format.left_indent = Cm(1.27)
-        s.paragraph_format.first_line_indent = Cm(-0.63)
-        s.paragraph_format.tab_stops.add_tab_stop(Cm(1.27))
+        s.paragraph_format.left_indent = Cm(1.4)
+        s.paragraph_format.first_line_indent = Cm(-0.75)
+        s.paragraph_format.tab_stops.add_tab_stop(Cm(1.4))
 
     # template styles: "Default" (title page / certificate), and plain Calibri "Normal" equivalents
     d = new_par_style("Default")
@@ -390,9 +390,11 @@ def title_page(T):
     set_text(find_para(els, "Year -"), "Year - 2026-27")
     tp = find_para(els, "“Project Title”")
     set_text(tp, TITLE, black=True)
-    set_size(tp, 30)
+    set_size(tp, 28)
+    set_size(find_para(els, "Submitted By"), 26)
     stu = find_para(els, "Student Full Name")
     set_text(stu, f"{STUDENTS[0][0]} - {STUDENTS[0][1]}", black=True)
+    set_size(stu, 26)
     pos = els.index(stu)
     for k, (name, prn) in enumerate(STUDENTS[1:], start=1):
         n = copy.deepcopy(stu)
@@ -677,7 +679,8 @@ class Builder:
                     par.paragraph_format.keep_with_next = True
 
     def table(self, header, rows, widths, align="center"):
-        self.keep_previous()
+        if len(rows) + 1 <= 16:
+            self.keep_previous()  # (a long table that may split is not tied to the paragraph before it)
         t = self.doc.add_table(rows=1, cols=len(header))
         t.style = self.doc.styles["Table Grid"]
         t.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -708,6 +711,7 @@ class Builder:
         return t
 
     def figure(self, num, path, caption, width=None, frame=True):
+        self.keep_previous()
         c = self.doc.add_paragraph(style="Caption")
         add_inline(c, f"Figure {num}: {caption}")
         self.items.append(("fig", num, f"Figure {num}:"))
@@ -762,6 +766,7 @@ class Builder:
             r = par.add_run(url)
             r.font.color.rgb = RGBColor(0x1F, 0x4E, 0x9A)
             r.underline = True
+        self.rule()  # closing rule, as in the sample report
 
     def page_break(self):
         self.doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)

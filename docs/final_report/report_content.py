@@ -369,6 +369,7 @@ def blocks():
         H2("3.4", "Class Diagram"),
         P("The class diagram shows the data classes exactly as they are declared as TypeScript interfaces in "
           "frontend/src/lib/types.ts. The Python backend passes plain dictionaries with the same fields."),
+        DIAG("3.4", "class", "Class Diagram of AI-Powered News Aggregator"),
         P("The main classes represented in the diagram are:"),
         NL("**Article:** one news report with its text, publisher, section, times, sentiment, group and origin.",
            "**CredibilityAssessment:** risk label and score, classifier confidence and fake-class score, verification "
@@ -379,7 +380,6 @@ def blocks():
            "**ArticleQuery:** the search text and filters of a search.",
            "**EditionInfo:** origin, time and size of the current edition.",
            "**AnalyticsSummary:** counts, averages and coverage statistics of the edition."),
-        DIAG("3.4", "class", "Class Diagram of AI-Powered News Aggregator"),
         P("**Relationships**"),
         BL("An Article is composed of exactly one CredibilityAssessment and at most one DimensionScores object.",
            "An ArticleGroup aggregates two or more articles; an ArticlePage aggregates zero or more articles.",
@@ -414,7 +414,7 @@ def blocks():
 
         H2("3.8", "Component Diagram"),
         P("The component diagram shows the main software components and their interfaces."),
-        DIAG("3.8", "component", "Component Diagram of AI-Powered News Aggregator"),
+        DIAG("3.8", "component", "Component Diagram of AI-Powered News Aggregator", width=15.2),
         P("The Next.js subsystem provides the pages and /api/* routes; its Repository uses the live and external news "
           "component and the scoring component. The FastAPI subsystem provides the REST API; the router uses the report "
           "service, the pipeline and the storage service, and the scheduler drives the RSS fetcher and the storage "
@@ -581,7 +581,7 @@ def blocks():
            "**Analytics API:** GET /api/analytics returns comparable statistics as JSON."),
         P("The following screenshots were captured from the running application in rules-only mode (models not "
           "installed)."),
-        FIG("6.1", IMG / "out_report.jpg", "Server-generated PDF Report (page 1, rules-only analysis)", width=8.6),
+        FIG("6.1", IMG / "out_report.jpg", "Server-generated PDF Report (page 1, rules-only analysis)", width=7.6),
         P("The report is for the BBC article of Section 3.10, with analysis status \"partial\" and method \"rules\"."),
         FIG("6.2", IMG / "out_analytics.jpg", "Analytics Dashboard of the Demonstration Edition", width=16.0),
         P("For the demonstration edition the dashboard reports 41 articles, 5 multi-source events (10 articles grouped), "
