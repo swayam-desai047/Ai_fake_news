@@ -1,0 +1,60 @@
+{
+ "rule_risk": [
+  "backend/services/dimension_service.py",
+  [
+   [
+    59,
+    68
+   ],
+   [
+    144,
+    160
+   ]
+  ]
+ ],
+ "pipeline": [
+  "backend/services/analysis_pipeline.py",
+  [
+   [
+    105,
+    135
+   ]
+  ]
+ ],
+ "classifier": [
+  "backend/services/ai_service.py",
+  [
+   [
+    124,
+    139
+   ]
+  ]
+ ],
+ "rss": [
+  "backend/services/rss_fetcher.py",
+  [
+   [
+    86,
+    106
+   ]
+  ]
+ ],
+ "router": [
+  "backend/api/router.py",
+  [
+   [
+    64,
+    75
+   ]
+  ]
+ ],
+ "repository": [
+  "frontend/src/lib/repository.ts",
+  [
+   [
+    136,
+    152
+   ]
+  ]
+ ]
+}

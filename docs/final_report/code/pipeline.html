@@ -1,0 +1,129 @@
+<!doctype html><html><head><meta charset='utf-8'><style>pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.code .hll { background-color: #49483e }
+.code { background: #272822; color: #F8F8F2 }
+.code .c { color: #959077 } /* Comment */
+.code .err { color: #ED007E; background-color: #1E0010 } /* Error */
+.code .esc { color: #F8F8F2 } /* Escape */
+.code .g { color: #F8F8F2 } /* Generic */
+.code .k { color: #66D9EF } /* Keyword */
+.code .l { color: #AE81FF } /* Literal */
+.code .n { color: #F8F8F2 } /* Name */
+.code .o { color: #FF4689 } /* Operator */
+.code .x { color: #F8F8F2 } /* Other */
+.code .p { color: #F8F8F2 } /* Punctuation */
+.code .ch { color: #959077 } /* Comment.Hashbang */
+.code .cm { color: #959077 } /* Comment.Multiline */
+.code .cp { color: #959077 } /* Comment.Preproc */
+.code .cpf { color: #959077 } /* Comment.PreprocFile */
+.code .c1 { color: #959077 } /* Comment.Single */
+.code .cs { color: #959077 } /* Comment.Special */
+.code .gd { color: #FF4689 } /* Generic.Deleted */
+.code .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.code .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.code .gr { color: #FF4689 } /* Generic.Error */
+.code .gh { color: #F8F8F2 } /* Generic.Heading */
+.code .gi { color: #A6E22E } /* Generic.Inserted */
+.code .go { color: #66D9EF } /* Generic.Output */
+.code .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.code .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.code .gu { color: #959077 } /* Generic.Subheading */
+.code .gt { color: #66D9EF } /* Generic.Traceback */
+.code .kc { color: #66D9EF } /* Keyword.Constant */
+.code .kd { color: #66D9EF } /* Keyword.Declaration */
+.code .kn { color: #FF4689 } /* Keyword.Namespace */
+.code .kp { color: #66D9EF } /* Keyword.Pseudo */
+.code .kr { color: #66D9EF } /* Keyword.Reserved */
+.code .kt { color: #66D9EF } /* Keyword.Type */
+.code .ld { color: #E6DB74 } /* Literal.Date */
+.code .m { color: #AE81FF } /* Literal.Number */
+.code .s { color: #E6DB74 } /* Literal.String */
+.code .na { color: #A6E22E } /* Name.Attribute */
+.code .nb { color: #A6E22E } /* Name.Builtin */
+.code .nc { color: #A6E22E } /* Name.Class */
+.code .no { color: #66D9EF } /* Name.Constant */
+.code .nd { color: #A6E22E } /* Name.Decorator */
+.code .ni { color: #F8F8F2 } /* Name.Entity */
+.code .ne { color: #A6E22E } /* Name.Exception */
+.code .nf { color: #A6E22E } /* Name.Function */
+.code .nl { color: #F8F8F2 } /* Name.Label */
+.code .nn { color: #F8F8F2 } /* Name.Namespace */
+.code .nx { color: #A6E22E } /* Name.Other */
+.code .py { color: #F8F8F2 } /* Name.Property */
+.code .nt { color: #FF4689 } /* Name.Tag */
+.code .nv { color: #F8F8F2 } /* Name.Variable */
+.code .ow { color: #FF4689 } /* Operator.Word */
+.code .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.code .w { color: #F8F8F2 } /* Text.Whitespace */
+.code .mb { color: #AE81FF } /* Literal.Number.Bin */
+.code .mf { color: #AE81FF } /* Literal.Number.Float */
+.code .mh { color: #AE81FF } /* Literal.Number.Hex */
+.code .mi { color: #AE81FF } /* Literal.Number.Integer */
+.code .mo { color: #AE81FF } /* Literal.Number.Oct */
+.code .sa { color: #E6DB74 } /* Literal.String.Affix */
+.code .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.code .sc { color: #E6DB74 } /* Literal.String.Char */
+.code .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.code .sd { color: #E6DB74 } /* Literal.String.Doc */
+.code .s2 { color: #E6DB74 } /* Literal.String.Double */
+.code .se { color: #AE81FF } /* Literal.String.Escape */
+.code .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.code .si { color: #E6DB74 } /* Literal.String.Interpol */
+.code .sx { color: #E6DB74 } /* Literal.String.Other */
+.code .sr { color: #E6DB74 } /* Literal.String.Regex */
+.code .s1 { color: #E6DB74 } /* Literal.String.Single */
+.code .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.code .bp { color: #A6E22E } /* Name.Builtin.Pseudo */
+.code .fm { color: #A6E22E } /* Name.Function.Magic */
+.code .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.code .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.code .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.code .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.code .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+body { margin: 0; background: #ffffff; }
+.panel { display: inline-block; min-width: 860px; width: max-content; background: #272822; border: 1px solid #1b1c17;
+         font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; }
+.tabbar { background: #1e1f1c; height: 30px; display: flex; align-items: flex-end; padding-left: 8px; }
+.tab { background: #272822; color: #f8f8f2; font: 12.5px 'Liberation Sans', Arial, sans-serif; padding: 7px 16px 7px 14px;
+       border-top: 2px solid #e6db74; }
+.code { padding: 10px 14px 12px 0; }
+.code pre { margin: 0; font-size: 13.5px; line-height: 1.42; color: #f8f8f2; white-space: pre; }
+.gap { color: #75715e; padding: 2px 0 2px 14px; font-size: 13px; }
+.code span.linenos { color: #8f8a73 !important; display: inline-block; width: 44px; text-align: right; padding-right: 16px;
+           user-select: none; background: transparent !important; }
+</style></head><body><div class='panel'><div class='tabbar'><div class='tab'>analysis_pipeline.py</div></div><div class='code'><div class="highlight"><pre><span></span><span class="linenos">105</span>    <span class="n">rule_score</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">rule_risk</span><span class="p">(</span><span class="n">dims</span><span class="p">)</span>
+<span class="linenos">106</span>    <span class="n">p_fake</span> <span class="o">=</span> <span class="n">fake</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"fake_probability"</span><span class="p">)</span> <span class="k">if</span> <span class="n">fake</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"status"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"ok"</span> <span class="k">else</span> <span class="kc">None</span>
+<span class="linenos">107</span>    <span class="n">model_conf</span> <span class="o">=</span> <span class="n">fake</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"confidence"</span><span class="p">)</span> <span class="k">if</span> <span class="n">fake</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"status"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"ok"</span> <span class="k">else</span> <span class="kc">None</span>
+<span class="linenos">108</span>
+<span class="linenos">109</span>    <span class="n">reasons</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos">110</span>    <span class="k">if</span> <span class="n">rule_score</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<span class="linenos">111</span>        <span class="n">risk_score</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="linenos">112</span>        <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">rules</span><span class="p">[</span><span class="s2">"credibility"</span><span class="p">][</span><span class="s2">"reasoning"</span><span class="p">])</span>
+<span class="linenos">113</span>    <span class="k">elif</span> <span class="n">p_fake</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<span class="linenos">114</span>        <span class="n">risk_score</span> <span class="o">=</span> <span class="n">round2</span><span class="p">((</span><span class="n">rule_score</span> <span class="o">+</span> <span class="n">p_fake</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+<span class="linenos">115</span>        <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+<span class="linenos">116</span>            <span class="sa">f</span><span class="s2">"Risk score </span><span class="si">{</span><span class="n">risk_score</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> = mean of the rule-based risk </span><span class="si">{</span><span class="n">rule_score</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> and the classifier's "</span>
+<span class="linenos">117</span>            <span class="sa">f</span><span class="s2">"fake-class score </span><span class="si">{</span><span class="n">p_fake</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> (raw softmax output, not a calibrated probability)."</span>
+<span class="linenos">118</span>        <span class="p">)</span>
+<span class="linenos">119</span>    <span class="k">else</span><span class="p">:</span>
+<span class="linenos">120</span>        <span class="n">risk_score</span> <span class="o">=</span> <span class="n">rule_score</span>
+<span class="linenos">121</span>        <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Rule-based risk score </span><span class="si">{</span><span class="n">rule_score</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">; the fake-news classifier was unavailable."</span><span class="p">)</span>
+<span class="linenos">122</span>
+<span class="linenos">123</span>    <span class="n">label</span> <span class="o">=</span> <span class="n">risk_label_for</span><span class="p">(</span><span class="n">risk_score</span><span class="p">)</span> <span class="k">if</span> <span class="n">risk_score</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+<span class="linenos">124</span>    <span class="n">flags</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos">125</span>    <span class="k">if</span> <span class="n">risk_score</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<span class="linenos">126</span>        <span class="n">flags</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"no risk score could be computed"</span><span class="p">)</span>
+<span class="linenos">127</span>    <span class="k">elif</span> <span class="n">UNCERTAINTY_BAND</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">risk_score</span> <span class="o">&lt;=</span> <span class="n">UNCERTAINTY_BAND</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+<span class="linenos">128</span>        <span class="n">flags</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"the score is inside the 0.40-0.60 uncertainty band"</span><span class="p">)</span>
+<span class="linenos">129</span>    <span class="k">if</span> <span class="n">evidence_chars</span> <span class="o">&lt;</span> <span class="n">MIN_EVIDENCE_CHARS</span><span class="p">:</span>
+<span class="linenos">130</span>        <span class="n">flags</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"only </span><span class="si">{</span><span class="n">evidence_chars</span><span class="si">}</span><span class="s2"> characters of publisher text were available (minimum </span><span class="si">{</span><span class="n">MIN_EVIDENCE_CHARS</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+<span class="linenos">131</span>    <span class="k">if</span> <span class="n">model_conf</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">model_conf</span> <span class="o">&lt;</span> <span class="n">LOW_MODEL_CONFIDENCE</span><span class="p">:</span>
+<span class="linenos">132</span>        <span class="n">flags</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"classifier confidence </span><span class="si">{</span><span class="n">model_conf</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> is below </span><span class="si">{</span><span class="n">LOW_MODEL_CONFIDENCE</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="linenos">133</span>    <span class="k">if</span> <span class="n">p_fake</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">rule_score</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="n">p_fake</span> <span class="o">-</span> <span class="n">rule_score</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">DISAGREEMENT</span><span class="p">:</span>
+<span class="linenos">134</span>        <span class="n">flags</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"the classifier and the rule-based indicators disagree strongly"</span><span class="p">)</span>
+<span class="linenos">135</span>    <span class="n">needs_verification</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">flags</span><span class="p">)</span>
+</pre></div>
+</div></div></body></html>
